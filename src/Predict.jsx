@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import SpaceScene from "./SpaceScene";
+import Orb from "./Orb";
 import { predict } from "./predictModel";
 import "./predict.css";
 
@@ -81,7 +81,15 @@ export default function Predict() {
         The Sun constantly blows out charged particles. This estimates their speed,
         measured in space just before they reach Earth.
       </p>
-      <SpaceScene speed={data?.predicted ?? 400} />
+      <div className="space" role="img" aria-label="Solar wind flowing from the Sun to Earth, not to scale">
+        <Orb type="sun" />
+        <div className="wind" style={{ "--time": `${1200 / (data?.predicted ?? 400)}s` }}>
+          {Array.from({ length: 18 }, (_, i) => (
+            <i key={i} style={{ top: `${(i * 37) % 100}%`, "--delay": (i * 0.618) % 1 }} />
+          ))}
+        </div>
+        <Orb type="earth" />
+      </div>
       <p className="note">Sizes and distances are not to scale.</p>
 
       <button className="go" onClick={onClick} disabled={busy}>
