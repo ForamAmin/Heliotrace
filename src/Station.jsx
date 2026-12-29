@@ -65,6 +65,9 @@ export default function Station() {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(Date.now());
+  const [tab, setTab] = useState("Overview");
+
+  useEffect(() => { document.body.classList.add("quiet"); return () => document.body.classList.remove("quiet"); }, []);
 
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(id); }, []);
 
@@ -111,55 +114,78 @@ export default function Station() {
     URL.revokeObjectURL(a.href);
   };
 
+  const card = (k) => {
+    const c = change(k);
+    return (
+      <button className="card" key={k} aria-pressed={k === metric} onClick={() => setMetric(k)}>
+        <span>{METRICS[k].name}{k === "speed" && ` · ${speedWord(last.speed)}`}{k === "density" && ` · ${densityWord(last.density)}`}</span>
+        <p><strong>{num(last[k])}</strong> {METRICS[k].unit}</p>
+        <small>{c === null ? "" : `${c >= 0 ? "▲" : "▼"} ${num(Math.abs(c))} in 1 h`}</small>
+      </button>
+    );
+  };
+  const ranges = (
+    <div className="controls">
+      {[1, 6, 24].map((h) => <button key={h} aria-pressed={h === hours} onClick={() => setHours(h)}>{h} h</button>)}
+    </div>
+  );
+
   return (
-    <main className="page">
-      <h1>Dashboard</h1>
-      {buttons}
-      <p><span className={late || error ? "dot late" : "dot"} />{error ? "Refresh failed, showing older data" : late ? "Data delayed" : "Receiving"} from {last.source}. Reading {clock(last.time, "UTC")} UTC, {clock(last.time)} IST.</p>
-      <p className="summary">{speedWord(last.speed)}, {densityWord(last.density).toLowerCase()} wind{trend}.</p>
+    <main className="page station">
+      <header className="top">
+        <div>
+          <h1>Dashboard</h1>
+          <p><span className={late || error ? "dot late" : "dot"} />{error ? "Refresh failed, showing older data" : late ? "Data delayed" : "Receiving"} from {last.source} at {clock(last.time)} IST ({clock(last.time, "UTC")} UTC)</p>
+        </div>
+        {buttons}
+      </header>
 
-      <div className="cards">
-        {Object.entries(METRICS).map(([k, m]) => (
-          <div className={k === metric ? "card on" : "card"} key={k}>
-            <button onClick={() => setMetric(k)} aria-pressed={k === metric}>
-              <span>{m.name}</span><strong>{num(last[k])}</strong><span>{m.unit}</span>
-              {change(k) !== null && <span>{change(k) >= 0 ? "▲" : "▼"} {num(Math.abs(change(k)))} in 1 h</span>}
-              {k === "speed" && <em>{speedWord(last.speed)}</em>}
-              {k === "density" && <em>{densityWord(last.density)}</em>}
-            </button>
-            <details><summary>?</summary>{m.help} {m.term && <Link to={`/glossary#${m.term}`}>Learn more</Link>}</details>
-          </div>
-        ))}
-      </div>
-      <p>Flow drift from the Sun–Earth line: sideways {angle(last.vy, last.vx)}, up or down {angle(last.vz, last.vx)}.</p>
-      <Stream speed={last.speed} density={last.density} />
-
-      <div className="controls">
-        {[1, 6, 24].map((h) => <button key={h} aria-pressed={h === hours} onClick={() => setHours(h)}>{h} h</button>)}
-      </div>
-      <h2>{METRICS[metric].name}</h2>
-      <Chart data={data} k={metric} height="20rem" />
-      <p>Lowest {num(Math.min(...values))}, average {num(values.reduce((a, b) => a + b, 0) / values.length)}, highest {num(Math.max(...values))} {METRICS[metric].unit}</p>
-
-      <div className="trends">
-        {["speed", "density", "temperature"].map((k) => <div key={k}><h3>{METRICS[k].name}</h3><Chart data={data} k={k} height="12rem" /></div>)}
+      <div className="tabs">
+        {["Overview", "Trends", "Data"].map((t) => <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{t}</button>)}
       </div>
 
-      <h2>Speed breakdown</h2>
-      {BANDS.map(([label, test]) => {
-        const pct = Math.round((data.filter((r) => test(r.speed)).length / data.length) * 100);
-        return <div className="band" key={label}><span>{label}</span><meter min="0" max="100" value={pct} /><span>{pct}%</span></div>;
-      })}
-      <p>These bands are simple guides, not an official storm warning.</p>
+      {tab === "Overview" && <>
+        <p className="summary">{speedWord(last.speed)}, {densityWord(last.density).toLowerCase()} wind{trend}.</p>
+        <div className="cards">{["speed", "density", "temperature"].map(card)}</div>
+        <div className="cards slim">{["pressure", "flux", "arrival"].map(card)}</div>
+        <Stream speed={last.speed} density={last.density} />
+        <section className="panel">
+          <div className="top"><h2>{METRICS[metric].name}</h2>{ranges}</div>
+          <Chart data={data} k={metric} height="18rem" />
+          <p>Lowest {num(Math.min(...values))}, average {num(values.reduce((a, b) => a + b, 0) / values.length)}, highest {num(Math.max(...values))} {METRICS[metric].unit}</p>
+        </section>
+        <details className="panel">
+          <summary>What do these mean?</summary>
+          {Object.entries(METRICS).map(([k, m]) => <p key={k}><b>{m.name}:</b> {m.help} {m.term && <Link to={`/glossary#${m.term}`}>Learn more</Link>}</p>)}
+          <p>Flow drift from the Sun–Earth line: sideways {angle(last.vy, last.vx)}, up or down {angle(last.vz, last.vx)}.</p>
+        </details>
+      </>}
 
-      <h2>Recent readings</h2>
-      <div className="scroll">
-        <table>
-          <thead><tr><th>IST</th><th>km/s</th><th>p/cm³</th><th>K</th><th>nPa</th></tr></thead>
-          <tbody>{data.slice(-10).reverse().map((r) => <tr key={r.time}><td>{clock(r.time)}</td><td>{num(r.speed)}</td><td>{num(r.density)}</td><td>{num(r.temperature)}</td><td>{num(r.pressure)}</td></tr>)}</tbody>
-        </table>
-      </div>
-      <div className="controls"><button onClick={download}>Download CSV</button></div>
+      {tab === "Trends" && <>
+        {ranges}
+        <div className="trends">
+          {["speed", "density", "temperature"].map((k) => <section className="panel" key={k}><h2>{METRICS[k].name}</h2><Chart data={data} k={k} height="12rem" /></section>)}
+          <section className="panel">
+            <h2>Speed breakdown</h2>
+            {BANDS.map(([label, test]) => {
+              const pct = Math.round((data.filter((r) => test(r.speed)).length / data.length) * 100);
+              return <div className="band" key={label}><span>{label}</span><meter min="0" max="100" value={pct} /><span>{pct}%</span></div>;
+            })}
+            <p>Simple guides, not an official storm warning.</p>
+          </section>
+        </div>
+      </>}
+
+      {tab === "Data" && <section className="panel">
+        <div className="top"><h2>Recent readings</h2><div className="controls"><button onClick={download}>Download CSV</button></div></div>
+        {ranges}
+        <div className="scroll">
+          <table>
+            <thead><tr><th>IST</th><th>km/s</th><th>p/cm³</th><th>K</th><th>nPa</th></tr></thead>
+            <tbody>{data.slice(-20).reverse().map((r) => <tr key={r.time}><td>{clock(r.time)}</td><td>{num(r.speed)}</td><td>{num(r.density)}</td><td>{num(r.temperature)}</td><td>{num(r.pressure)}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </section>}
     </main>
   );
 }
