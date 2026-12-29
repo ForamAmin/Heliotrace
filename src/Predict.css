@@ -1,0 +1,33 @@
+.stars{transition:opacity .6s}
+body.predict-page .stars{opacity:.25}
+.predict{max-width:60rem;margin:auto;padding:3rem 5vw 5rem;text-align:center}
+.predict h1{font-size:clamp(1.6rem,4vw,2.8rem)}
+.space{width:100%;height:clamp(16rem,45vw,26rem)}
+.note{font-size:.85rem;color:#9db0d6}
+.go{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-width:15rem;padding:.9rem 1.6rem;border:0;border-radius:99px;background:#ffb347;color:#050a18;font:700 1rem Orbitron,sans-serif;cursor:pointer;transition:transform .1s}
+.go:active{transform:scale(.97)}
+.go:disabled{pointer-events:none}
+.go:disabled::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff9 50%,transparent 65%);animation:sweep 1.2s linear infinite}
+.spin{width:1rem;height:1rem;border:2px solid #050a1844;border-top-color:#050a18;border-radius:50%;animation:spin .7s linear infinite}
+section.card{box-sizing:border-box;min-height:18rem;max-width:30rem;margin:2rem auto 0;padding:1.5rem;display:flex;flex-direction:column;justify-content:center;border:1px solid #2a3d68;border-radius:1.5rem;background:#0a1228e6}
+section.card.loading{animation:glow 1s ease-in-out infinite alternate}
+.result{animation:lift .35s cubic-bezier(.16,1,.3,1)}
+.value{font:300 1.3rem Orbitron,sans-serif;margin:0;border-radius:1rem}
+.value span{font-size:4rem;color:#ffb347;font-variant-numeric:tabular-nums}
+.value.flash{animation:flash .3s ease-out}
+.bar{height:.7rem;background:#1d2c4f;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:var(--w);background:linear-gradient(90deg,#5ee6a8,#ffb347,#ff6b6b);animation:fill .6s ease-out}
+.scale{position:relative;height:1.4rem;font-size:.75rem;color:#9db0d6}
+.scale span{position:absolute}
+.skeleton{display:flex;flex-direction:column;align-items:center;gap:1.2rem}
+.skeleton i{height:1rem;width:80%;border-radius:99px;background:linear-gradient(90deg,#1d2c4f,#33487c,#1d2c4f);background-size:200% 100%;animation:shimmer 1.2s linear infinite}
+.skeleton i:first-child{height:4rem;width:65%}
+.skeleton i:last-child{width:55%}
+@keyframes sweep{from{translate:-100% 0}to{translate:100% 0}}
+@keyframes spin{to{rotate:360deg}}
+@keyframes glow{to{box-shadow:0 0 28px #ffb34766;border-color:#ffb347}}
+@keyframes lift{from{opacity:0;translate:0 8px}}
+@keyframes flash{from{background:#ffb34755}}
+@keyframes fill{from{width:0}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.predict *,.predict *::after{animation:none!important;transition:none!important}}
