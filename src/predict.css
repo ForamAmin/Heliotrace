@@ -2,7 +2,12 @@
 body.predict-page .stars{opacity:.25}
 .predict{max-width:60rem;margin:auto;padding:3rem 5vw 5rem;text-align:center}
 .predict h1{font-size:clamp(1.6rem,4vw,2.8rem)}
-.space{width:100%;height:clamp(16rem,45vw,26rem)}
+.space{display:flex;align-items:center;justify-content:center;gap:2rem;margin:4rem 0 2.5rem}
+.space .orb{flex:none}
+.wind{position:relative;flex:1;height:9rem;overflow:hidden}
+.wind i{position:absolute;left:0;width:6px;height:6px;border-radius:50%;background:#ffd28a;opacity:0;animation:blow var(--time) linear infinite;animation-delay:calc(var(--delay) * var(--time) * -1)}
+@keyframes blow{from{left:0;opacity:1}to{left:100%;opacity:.2}}
+@media (max-width:44rem){.space{flex-direction:column;gap:1rem}.wind{flex:none;width:9rem;rotate:90deg}}
 .note{font-size:.85rem;color:#9db0d6}
 .go{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-width:15rem;padding:.9rem 1.6rem;border:0;border-radius:99px;background:#ffb347;color:#050a18;font:700 1rem Orbitron,sans-serif;cursor:pointer;transition:transform .1s}
 .go:active{transform:scale(.97)}
