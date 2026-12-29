@@ -21,6 +21,25 @@ const speedWord = (v) => (v < 400 ? "Slow" : v <= 500 ? "Moderate" : "Fast");
 const densityWord = (v) => (v < 3 ? "Thin" : v <= 10 ? "Normal" : "Dense");
 const angle = (side, vx) => (side == null || vx == null ? "no data" : `${((Math.atan2(side, -vx) * 180) / Math.PI).toFixed(1)}°`);
 
+// SVG half-circle dial, 200 to 900 km/s. pathLength=100 lets the dash work as a percentage.
+const DIAL = "M 20 110 A 90 90 0 0 1 200 110";
+function Gauge({ speed, change, active, onClick }) {
+  const pct = Math.max(0, Math.min(100, ((speed - 200) / 700) * 100));
+  return (
+    <button className="card" aria-pressed={active} onClick={onClick}>
+      <span>Speed · {speedWord(speed)}</span>
+      <svg viewBox="0 0 220 135" role="img" aria-label={`${num(speed)} km/s`}>
+        <path d={DIAL} pathLength="100" className="dial" />
+        <path d={DIAL} pathLength="100" className="fill" strokeDasharray={`${pct} 100`} />
+        <text x="110" y="100" className="value">{num(speed)}</text>
+        <text x="110" y="118">km/s</text>
+        <text x="20" y="130">200</text><text x="200" y="130">900</text>
+      </svg>
+      <small>{change === null ? "" : `${change >= 0 ? "▲" : "▼"} ${num(Math.abs(change))} in 1 h`}</small>
+    </button>
+  );
+}
+
 function Stream({ speed, density }) {
   const ref = useRef();
   useEffect(() => {
@@ -146,7 +165,10 @@ export default function Station() {
 
       {tab === "Overview" && <>
         <p className="summary">{speedWord(last.speed)}, {densityWord(last.density).toLowerCase()} wind{trend}.</p>
-        <div className="cards">{["speed", "density", "temperature"].map(card)}</div>
+        <div className="cards">
+          <Gauge speed={last.speed} change={change("speed")} active={metric === "speed"} onClick={() => setMetric("speed")} />
+          {["density", "temperature"].map(card)}
+        </div>
         <div className="cards slim">{["pressure", "flux", "arrival"].map(card)}</div>
         <Stream speed={last.speed} density={last.density} />
         <section className="panel">

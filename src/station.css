@@ -24,3 +24,14 @@ body.quiet .stars{opacity:.25}
 .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{padding:.5rem;border-bottom:1px solid #1d2c4f;text-align:right}
 body.still *,body.still *::before{animation:none!important;transition:none!important}
 @media (max-width:600px){.cards{grid-template-columns:1fr}.band{grid-template-columns:1fr 3rem}.band span:first-child{grid-column:1/-1}}
+/* HUD corners and light blur */
+.station .card,.station .panel{position:relative;background:#0a1228b3;border-radius:4px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.station .card::before,.station .card::after,.station .panel::before,.station .panel::after{content:"";position:absolute;width:14px;height:14px;border:2px solid #ffb347;pointer-events:none}
+.station .card::before,.station .panel::before{top:-1px;left:-1px;border-width:2px 0 0 2px}
+.station .card::after,.station .panel::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0}
+/* speed gauge */
+.card svg{display:block;width:100%;max-width:16rem;margin:auto}
+.card svg path{fill:none;stroke-width:12}.card .dial{stroke:#1d2c4f}
+.card .fill{stroke:#ffb347;transition:stroke-dasharray 1s ease}
+.card svg text{fill:#9db0d6;font-size:11px;text-anchor:middle}
+.card svg .value{fill:#e6edfc;font:700 28px Orbitron,sans-serif}
